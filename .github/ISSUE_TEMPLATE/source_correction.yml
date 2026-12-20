@@ -1,0 +1,37 @@
+name: "📚 原文及教学校勘 / Source correction"
+description: "核对 OCR、出处、表格或传统理论的教学条件"
+title: "[校勘] "
+body:
+  - type: markdown
+    attributes:
+      value: "请仅提交必要且有权分享的引文或校勘说明，不上传整本未授权资料。"
+  - type: input
+    id: source
+    attributes:
+      label: 书名、版本及 PDF 物理页码
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: 对应网站课题、段落或表格
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: 当前内容、建议修正及可核验依据
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: 证据类型
+      options:
+        - 已核对原扫描或原版文字
+        - OCR 待校疑点
+        - 表格或计算核对
+        - 其他流派或补充理论
+        - 尚未核实
+    validations:
+      required: true
