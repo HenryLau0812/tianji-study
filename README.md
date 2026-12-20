@@ -4,18 +4,37 @@
 
 **循原文而学，以推演求证，以实训促理解。**
 
+**简体中文** | [English](README.en.md)
+
 传统易学、紫微斗数、四柱八字与地理风水互动研修平台
 
+Interactive I Ching, Zi Wei Dou Shu, BaZi & Feng Shui learning with contextual AI tutoring.
+
+[![GitHub Stars](https://img.shields.io/github/stars/HenryLau0812/tianji-study?style=flat&logo=github&label=Stars)](https://github.com/HenryLau0812/tianji-study)
+[![GitHub Forks](https://img.shields.io/github/forks/HenryLau0812/tianji-study?style=flat&logo=github)](https://github.com/HenryLau0812/tianji-study/network/members)
 ![Version](https://img.shields.io/badge/Version-V5.4.1-28634c)
 ![Frontend](https://img.shields.io/badge/Frontend-HTML%20%2F%20JavaScript-DA873D)
 ![Hosting](https://img.shields.io/badge/Hosting-GitHub%20%2B%20Cloudflare-3478b6)
 [![Publish Tianji](https://github.com/HenryLau0812/tianji-study/actions/workflows/pages.yml/badge.svg)](https://github.com/HenryLau0812/tianji-study/actions/workflows/pages.yml)
 
-**[🌐 进入在线研习院](https://tianji-study.pages.dev/)** · **[GitHub 备用学习站](https://henrylau0812.github.io/tianji-study/)** · **[版本更新记录](https://github.com/HenryLau0812/tianji-study/commits/main/)** · **[问题反馈](https://github.com/HenryLau0812/tianji-study/issues)**
+**[🌐 进入在线研习院](https://tianji-study.pages.dev/)** · **[GitHub 备用学习站](https://henrylau0812.github.io/tianji-study/)** · **[版本更新记录](https://github.com/HenryLau0812/tianji-study/commits/main/)** · **[问题反馈](https://github.com/HenryLau0812/tianji-study/issues/new/choose)**
+
+[⭐ 收藏项目](https://github.com/HenryLau0812/tianji-study) · [参与贡献](CONTRIBUTING.md)
 
 </div>
 
 > **项目定位**：个人开发的传统文化研习工具，以《天纪》系列学习资料为参读基础，结合原创补充教材、结构化计算、随机案例及 AI 辅导。非倪海厦本人、官方机构或授权认证课程，不提供职业资格认证，也不将传统术数作为经科学验证的预测方法。
+
+## 🎯 先体验，再决定是否收藏
+
+| 从这里开始 | 你可以体验什么 |
+| :--- | :--- |
+| [打开研习院](https://tianji-study.pages.dev/) | 进入专业专题、逐页研读与实训 |
+| 动态实训 → 八字 | 计算十神、五鼠遁及随机时柱 |
+| 动态实训 → 复杂户型 | 计算 L 形住宅面积与几何重心 |
+| ChatGPT 导师 | 复制学习上下文，开展连续追问 |
+
+如果项目对你的学习或开发有帮助，欢迎点击 GitHub 页面顶部的 **Star（收藏）**，以后可在个人 Stars 列表中找到项目。收藏完全自愿，不影响课程使用。也欢迎通过 Issue 提供真实反馈与校勘建议。
 
 ## 📖 项目简介
 
@@ -280,7 +299,7 @@ GitHub Pages 不运行站内 AI 后端，仍可使用课程、实训及 ChatGPT 
 
 ## 🤝 反馈与维护
 
-欢迎通过 [Issues](https://github.com/HenryLau0812/tianji-study/issues) 提交：
+欢迎阅读 [贡献指南](CONTRIBUTING.md)，并选择适合的 [Issue 模板](https://github.com/HenryLau0812/tianji-study/issues/new/choose) 提交：
 
 - 原文页码、OCR 字词及表格校勘建议。
 - 算法或案例错误（请提供输入、期望结果、实际结果和依据）。
@@ -288,6 +307,8 @@ GitHub Pages 不运行站内 AI 后端，仍可使用课程、实训及 ChatGPT 
 - 课程教学、实训题库与知识库建设建议。
 
 提交反馈前请删除敏感信息。不要将访问口令、API Key、私人聊天记录或未经许可的原始资料附到公开 Issue。
+
+[程序问题](https://github.com/HenryLau0812/tianji-study/issues/new?template=bug_report.yml) · [原文校勘](https://github.com/HenryLau0812/tianji-study/issues/new?template=source_correction.yml) · [功能建议](https://github.com/HenryLau0812/tianji-study/issues/new?template=feature_request.yml)
 
 维护者：[HenryLau0812](https://github.com/HenryLau0812) · 代码及部署历史以 [GitHub commits](https://github.com/HenryLau0812/tianji-study/commits/main/) 和 [Actions](https://github.com/HenryLau0812/tianji-study/actions) 为准。
 
