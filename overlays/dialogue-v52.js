@@ -1,0 +1,102 @@
+/* Tianji V5.2: source-linked dialogue practicum; no network or AI API. */
+(function(){
+'use strict';
+const A=window.ACADEMY,B=window.BOOKS,H=window.HEX,root=document.getElementById('main'),nav=document.getElementById('nav');
+if(!A||!B||!H||!root||!nav)return;
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFKC').replace(/\s+/g,'').replace(/[離兌風澤爲為]/g,c=>({離:'离',兌:'兑',風:'风',澤:'泽',爲:'为',為:'为'}[c]||c));
+const tri=['乾','坤','震','巽','坎','離','艮','兌'],dir=['西北','西南','正东','东南','正北','正南','东北','正西'],people=['父亲','母亲','长子','长女','次子','次女','少男','少女'],lines=['111','000','100','011','010','101','001','110'],br=[...'子丑寅卯辰巳午未申酉戌亥'];
+const mod=x=>(x%12+12)%12,byBook=Object.fromEntries(B.map(b=>[b.id,b])),byQ=Object.fromEntries(A.questions.map(q=>[q.id,q]));
+const q=(prompt,answer,choices,why,hint)=>({prompt,answer,choices:[...new Set([answer,...choices])],why,hint});
+const hx=(u,l)=>H.find(h=>h.upper===u&&h.lower===l);
+const custom=[
+{title:'阳宅实战一：先定名位，再定卦',ref:['lecture',29],pre:'一户住宅，长子住在西北卧室。先不谈吉凶，逐步建立可复核的传统推演。',teach:'讲稿把住者作为外卦（上卦），房间位置作为内卦（下卦）。必须先知道实际住者、方向和测量依据。',steps:[q('第一步：住者长子取何卦？','震',['乾','艮','坎'],'长子为震，身份是上卦。','查人伦对应。'),q('第二步：西北房位取何卦？','乾',['震','坤','巽'],'西北是乾，房位是下卦。','查后天方位。'),q('第三步：震上乾下为何卦？','雷天大壯',['天雷无妄','乾爲天','地天泰'],'顺序不可交换。雷天大壮与天雷无妄结构不同。','上卦在卦名前半。'),q('如果平面图未标北箭头，下一步？','复测方向后再定房位',['默认上北','沿用原卦','直接给整改意见'],'没有方向证据，前面的房位只是条件假设。','先检查输入。')],rubric:'写出身份、方位、上下卦、结果、测量限制五项；不要把卦象当作必然命运。'},
+{title:'阳宅实战二：互换身份与方位的反例',ref:['note',1],pre:'夫妻共同住西北卧室，另有一间正东卧室。',teach:'听课笔记列出人伦和方位对应。共同使用一个空间并不意味着两个人的外卦相同。',steps:[q('丈夫（父亲名位）居西北，组合为？','乾爲天',['坤爲地','地天泰','天地否'],'乾上乾下。','父亲乾，西北乾。'),q('母亲名位居同一房间，组合为？','地天泰',['天地否','乾爲天','坤爲地'],'坤上乾下。','先看身份。'),q('如果把母亲移到正东，组合为？','地雷復',['雷地豫','地天泰','雷天大壯'],'坤上震下。','东为震。'),q('如果不知道家庭成员是否实际同住？','先核实居住关系',['默认所有人同住','按房间名称判断','按年龄直接推断'],'名位与使用者是前提，不能仅凭平面图。','核对对象。')],rubric:'分别写出两位住者的推演链；说明变更房位后如何重新查卦。'},
+{title:'堪舆实战：外局与室内分层记录',ref:['dtext',48],pre:'住宅前方有道路、低洼积水区及远处山体。图纸无实测高程。',teach:'地脉道的来龙、明堂、水口等属于传统地形术语；排水、坡度、道路噪音属于可以测量的环境事实。',steps:[q('首先应收集什么？','现场地形、道路及排水实测',['先判定财运','只选摆件','只查出生时辰'],'外局勘察依赖真实地形信息。','先观察后解释。'),q('明堂、水口等术语应记录在哪栏？','传统形势解释',['结构安全结论','精确高程','客户病历'],'传统术语不等于工程检测。','区分描述与解释。'),q('积水进入室内的风险由谁复核？','建筑或排水专业人员',['卦象即可确认','只看名位','无需复核'],'实际安全问题优先处理。','专业职责。')],rubric:'列出观察事实、传统术语、缺失测量和可逆改善建议。'},
+{title:'紫微实战一：从月时推命身宫',ref:['ttext',16],pre:'已核定农历三月、卯时。采用课程所用电子版命身表，不另行推历。',teach:'由寅起正月顺数至生月，再由该处逆数生时定命宫、顺数生时定身宫。子时为零步。',steps:[q('三月的起点支是？','辰',['寅','卯','巳'],'正月寅，二月卯，三月辰。','月序从1开始。'),q('卯时相对子的步数为？','3',['2','4','0'],'子0、丑1、寅2、卯3。','不要把子时算第一步。'),q('从辰逆行三步，命宫为？','丑',['未','寅','卯'],'辰→卯→寅→丑。','命宫逆行。'),q('从辰顺行三步，身宫为？','未',['丑','午','申'],'辰→巳→午→未。','身宫顺行。'),q('命宫丑的对宫为何？','未',['巳','酉','子'],'对宫间隔六支。','十二支循环。')],rubric:'列出生月起点、时辰步数、两条移动路径，最终与表格交叉核对。'},
+{title:'紫微实战二：十二宫和三方四正',ref:['ttext',16],pre:'已知命宫在卯。其他十一宫按原版逆序安置。',teach:'命、兄弟、夫妻、子女、财帛、疾厄、迁移、友仆、事业、田宅、福德、父母依次逆行。',steps:[q('兄弟宫落在哪一支？','寅',['辰','丑','申'],'从卯逆一格。','不要按地支顺序。'),q('夫妻宫落在哪一支？','丑',['子','巳','寅'],'从命宫逆两格。','沿用刚才的命宫。'),q('财帛宫落在哪一支？','亥',['未','酉','午'],'卯逆四格为亥。','记住宫序。'),q('迁移宫落在哪一支？','酉',['亥','未','申'],'卯逆六格为酉，亦是对宫。','对宫相距六。'),q('事业宫落在哪一支？','未',['亥','酉','午'],'卯逆八格为未。','三方为卯亥未。')],rubric:'画出十二支和十二宫，圈出命、财、官、迁；解释为什么不能只看命宫。'},
+{title:'紫微实战三：星曜依赖链与查表纠错',ref:['ttext',18],pre:'已由起紫微表查得紫微在子；现要确定天府及天府系星。',teach:'定天府表以紫微所在支为列；安天府诸星表改用天府所在支为列。不可把两张表的输入列混同。',steps:[q('紫微在子，查定天府表，天府在？','辰',['子','卯','戌'],'原表子列对应辰。','先定天府。'),q('安太阴时，应使用哪个输入列？','辰',['子','卯','戌'],'以天府所在辰作为列条件。','第二张表的输入不同。'),q('天府在辰，太阴在？','巳',['丑','辰','午'],'安天府诸星表太阴行辰列为巳。','查表交叉处。'),q('发现案例文昌与时系表不同，应怎样？','保留两值并核对原页',['默默改写原盘','选择较吉的位置','忽略差异'],'差异是待校问题，不是自行更改的授权。','记录来源。')],rubric:'写出紫微→天府→辅随星的依赖链，注明两个表的行列条件。'},
+{title:'四柱实战一：历法与边界',ref:['ttext',46],pre:'出生日期接近立春；已知公历日期，但缺少准确出生时间和时区。',teach:'本书四柱年界采用立春，而斗数所述年界采用农历正月初一。两套方法输入条件不同，不能相互套用。',steps:[q('四柱年界在本书采用？','立春',['元旦','农历正月初一','冬至'],'资料明确四柱与斗数分界不同。','查四柱章节。'),q('月柱的月令以何为界？','节气中的节',['每月公历一日','每月农历一日','星期一'],'月令取节，例如立春建寅、惊蛰建卯。','辨认节与中气。'),q('出生在边界附近但时间不确定，正确做法？','列出候选盘并核实时间',['任取一盘','保证唯一命盘','用性格猜时间'],'缺失资料会造成结构不确定。','不补造输入。')],rubric:'写出日期、时区、出生时间、年界、月界及候选盘处理原则。'},
+{title:'四柱实战二：五鼠遁日逐步推时柱',ref:['ttext',47],pre:'已核定日干为乙、时辰为卯。',teach:'五鼠遁以日干分组，先确定子时天干，再依时支顺排。日干和时支是不同输入。',steps:[q('乙日与哪一日干同组？','庚',['己','辛','癸'],'乙庚为一组。','查五鼠遁行。'),q('乙庚日子时起何时柱？','丙子',['甲子','戊子','庚子'],'原表乙庚组子列为丙子。','先确认起点。'),q('从子时到卯时顺推三步，得到？','己卯',['丁卯','戊卯','庚卯'],'丙子→丁丑→戊寅→己卯。','干支同步顺推。'),q('仅凭时柱能否确认完整四柱？','不能，仍需年、月、日柱依据',['可以','只需再查年支','只需性别'],'时柱不是完整四柱。','核实依赖关系。')],rubric:'写出日干分组、起子时、逐时推移、查表复核。'},
+{title:'易学实战：单爻、错综互的区别',ref:['gua',1],pre:'从乾卦六个阳爻开始，以从下到上编号。',teach:'单爻变动只反转指定爻；错卦逐爻取反；综卦将六爻顺序反转；互卦取二三四和三四五爻。',steps:[q('乾卦初爻改阴，其余不变，下卦为？','巽',['震','坎','艮'],'从下向上011为巽。','初爻是最下。'),q('此变卦上卦仍为乾，得到？','天風姤',['風天小畜','天雷无妄','坤爲地'],'乾上巽下为姤。','上卦在前。'),q('乾卦的错卦为？','坤爲地',['乾爲天','天風姤','地天泰'],'六阳全部变六阴。','错卦不是反转顺序。'),q('乾卦的综卦为？','乾爲天',['坤爲地','天風姤','天地否'],'顺序反转后仍全阳。','相同不代表算法相同。')],rubric:'画本卦、初爻变卦、错卦、综卦，分别标注操作。'},
+{title:'职业综合：证据链与咨询报告',ref:['lecture',29],pre:'客户同时提交一张命盘和一张无北箭头的住宅平面图，要求直接断吉凶。',teach:'先区分可核定的历法与几何数据、传统解释及实际建议。不同流派的判断不得当作同一个算法。',steps:[q('命盘先检查哪项？','出生时间与排盘版本',['直接断婚姻','直接保证财运','先看装修颜色'],'输入不可靠时不能确定盘。','先检查来源。'),q('住宅图先检查哪项？','方向、中心依据和房间用途',['默认上北','直接断健康','只看门牌号'],'方位不明不能定宫。','实测优先。'),q('若客户要求以卦象替代医疗检查？','说明限制并建议正规医疗评估',['答应','保证疗效','开具药物'],'传统解释不能替代专业医学。','职业边界。'),q('报告应如何处理两个体系的冲突？','分别列依据、假设和待核项',['合并成一个确定结论','选最吉的结果','隐藏冲突'],'可复核比强行一致更重要。','分层记录。')],rubric:'提交匿名报告，至少含输入、排盘、勘宅、流派依据、限制、下一步六栏。'}
+];
+const stages=[
+['A','识象与阅读','基础术语、证据、八卦',l=>l.tier===1],
+['B','卦爻操作','变爻、错综互与结构',l=>l.tier===2],
+['C','六十四卦上经','1–30卦，原文取象与变爻',l=>l.tier===3&&l.kind.hex<=30],
+['D','六十四卦下经','31–64卦，原文取象与对照',l=>l.tier===3&&l.kind.hex>30],
+['E','阳宅名位','人物、宫位与全部组合',l=>l.tier===4&&+l.id.slice(1)<=86],
+['F','外局与罗经','形势词汇、二十四山',l=>l.tier===4&&+l.id.slice(1)>86],
+['G','命理筑基','干支、命身宫、十二宫、五行局',l=>l.tier===5&&+l.id.slice(1)<=94],
+['H','紫微安星与运限','主星、四化、查表、运限',l=>l.tier===5&&+l.id.slice(1)>94],
+['I','四柱与象数','节气、五鼠遁、世应、铁版',l=>l.tier===6&&+l.id.slice(1)<=112],
+['J','校勘与职业交付','跨书核对、报告',l=>l.tier===6&&+l.id.slice(1)>112],
+['K','师徒情境实战','连续病例、宅例与排盘案例',l=>!!l.custom]
+];
+const lessons=[...A.lessons,...custom.map((c,i)=>({id:'P'+String(i+1).padStart(2,'0'),title:c.title,goal:c.rubric,points:[c.teach],example:c.pre,refs:[c.ref],custom:c}))];
+const get=id=>lessons.find(l=>l.id===id);
+function excerpt(l,r){
+ const b=byBook[r[0]],p=b?.pages.find(x=>x.n===r[1]);if(!p)return '';
+ const text=p.raw||p.visual_text||p.text||'';
+ return {title:b.title,page:r[1],status:p.raw?'已有文字层（未逐字人工精校）':'OCR／局部辨读（待核）',text};
+}
+function sourceTeach(l){
+ // Accurate source-specific section extraction: chart illustration, source terminology or original text.
+ if(l.kind?.hex){const x=excerpt(l,['gua',l.kind.hex]);if(x?.text){const raw=x.text;const k=raw.indexOf('卦圖象解');return [{...x,text:k>=0?raw.slice(k,k+1300):raw.slice(0,1100)}]}}
+ return (l.refs||[]).map(r=>excerpt(l,r)).filter(x=>x&&x.text&&x.status.startsWith('已有')).slice(0,2).map(x=>({...x,text:x.text.length>1500?x.text.slice(0,1500)+'\n〔节选，完整文字可在课内展开〕':x.text}));
+}
+function buildQuestions(l){
+ if(l.custom)return l.custom.steps;
+ const base=l.questions.map(id=>byQ[id]).filter(Boolean).map(x=>({...x,hint:x.why?'回想本课讲解和对应来源；先确认条件，再选择。':'回顾本课要点。'}));
+ const n=l.kind?.hex;
+ if(n){const h=H.find(x=>x.n===n),u=tri.indexOf(h.upper),d=tri.indexOf(h.lower);
+ if(u>=0&&d>=0){const bits=lines[d]+lines[u],changed=(bits[0]==='1'?'0':'1')+bits.slice(1),ch=tri[lines.indexOf(changed.slice(0,3))],rev=hx(h.lower,h.upper),change=hx(h.upper,ch);
+ base.push(q('把本卦作为阳宅名位练习：若外卦为'+h.upper+'，住者传统身份是？',people[u],people.filter((_,i)=>i!==u).slice(0,3),'外卦为住者名位。','查后天八卦的人伦。'));
+ base.push(q('同一组合的内卦为'+h.lower+'，房间方位是什么？',dir[d],dir.filter((_,i)=>i!==d).slice(0,3),'内卦为房间方位。','查后天八卦方位。'));
+ if(change)base.push(q('保持本卦其他五爻不变，仅翻转初爻（最下爻），变卦为？',change.name,[h.name,rev?.name||'',...H.filter(x=>x.n!==n).slice(0,4).map(x=>x.name)].filter(x=>x&&x!==change.name).slice(0,3),'本卦自下向上 '+bits+'；翻转后 '+changed+'，上卦'+h.upper+'不变、下卦变'+ch+'。','初爻属于下卦。'));
+ if(rev)base.push(q('只交换本卦上下两个经卦（不是综卦），结果为何？',rev.name,[change?.name,...H.slice(0,5).map(x=>x.name)].filter(x=>x&&x!==rev.name).slice(0,3),'交换后上卦'+h.lower+'、下卦'+h.upper+'。','保留每个经卦内部顺序。'));
+ }}
+ if(+l.id.slice(1)>=97&&+l.id.slice(1)<=105){const ids=[0,1,2,3,4,5,6,7,8],t=A.tables[ids[+l.id.slice(1)-97]];if(t){const rows=Object.entries(t.rows);for(let i=0;i<Math.min(6,rows.length*2);i++){const [r,arr]=rows[i%rows.length],col=(i*3+1)%t.cols.length,ans=arr[col];if(ans&&new Set(arr).size>1)base.push(q('查表实操：'+t.name+'；行「'+r+'」、列「'+t.cols[col]+'」，交叉值为？',ans,[...new Set(arr)].filter(x=>x!==ans&&x).slice(0,3),'先锁定行「'+r+'」，再找列「'+t.cols[col]+'」，表值为 '+ans+'。','课内展开结构化表格。'))}}}
+ return base;
+}
+const questions=Object.fromEntries(lessons.map(l=>[l.id,buildQuestions(l)]));
+let data={};try{data=JSON.parse(localStorage.getItem('tianji-dialogue-v52')||'{}')}catch{}
+if(!data||typeof data!=='object')data={};
+let stage='A',search='',lid=null,screen='map',pos=0,attempts=0,hint=false,selected=null,history=[],draft='',assessment=false;
+const store=()=>{try{localStorage.setItem('tianji-dialogue-v52',JSON.stringify(data));return true}catch{return false}};
+const btn=document.createElement('button');btn.dataset.view='dialogue';btn.textContent='✦ 对话师徒 V5.2';nav.insertBefore(btn,nav.firstElementChild.nextSibling);
+const css=document.createElement('style');css.textContent='.d52-hero{background:linear-gradient(135deg,#183e33,#2d7255);border-radius:20px;padding:24px;color:white;margin-bottom:18px}.d52-hero p{color:#e3ece4}.d52-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.d52-stage{padding:15px;border:1px solid #dce4da;border-radius:12px;background:white;text-align:left;color:#203c32}.d52-stage.sel{border:2px solid #26775b;background:#e6f2e8}.d52-bubble{border:1px solid #dce5d9;background:#fff;padding:16px 18px;border-radius:16px;margin:10px 0;overflow-wrap:anywhere}.d52-bubble.student{background:#e2efe3;margin-left:10%;border-color:#c0ddc5}.d52-bubble.bad{background:#fff3e7}.d52-bubble p{color:#263a34;white-space:pre-wrap;margin:8px 0}.d52-bubble small{color:#63776b}.d52-choices{display:grid;gap:8px;margin:12px 0}.d52-choices button{min-height:48px;text-align:left;padding:11px 14px;border:1px solid #bdcebd;background:#fff;border-radius:10px;color:#203c32}.d52-choices button:hover{background:#eaf5e8}.d52-source{white-space:pre-wrap;max-height:320px;overflow:auto;background:#f6f5ed;padding:12px;border-radius:10px;font-size:14px;line-height:1.7}.d52-note{font-size:13px;color:#65736a}.d52-card{background:white;border:1px solid #dce4da;border-radius:15px;padding:18px;margin:12px 0}.d52-list{display:grid;gap:8px}.d52-list button{text-align:left;min-height:54px;padding:12px;border:1px solid #dce4da;border-radius:12px;background:white;color:#203c32}.d52-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.d52-controls button{min-height:44px}.d52-scroll{max-height:45vh;overflow:auto}.d52-track{height:8px;background:#dce8dc;border-radius:5px;overflow:hidden;margin:10px 0}.d52-track i{display:block;background:#26775b;height:100%}#nav>button[data-view="dialogue"]{display:block!important}@media(max-width:650px){.d52-hero{padding:17px}.d52-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.d52-stage{padding:10px}.d52-bubble{padding:12px}.d52-card{padding:13px}}';document.head.append(css);
+function activate(){view='dialogue';nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));}
+function goto(s){activate();screen=s;render();window.scrollTo(0,0)}
+const old=navigate;navigate=function(v){if(v==='dialogue')return goto('map');return old(v)};
+function map(){
+ const count=lessons.filter(l=>data[l.id]?.pass).length,total=Object.values(questions).reduce((s,a)=>s+a.length,0);
+ const st=stages.find(s=>s[0]===stage),list=lessons.filter(st[3]).filter(l=>!search||norm(l.title+' '+l.goal).includes(norm(search)));
+ root.innerHTML='<section class="d52-hero"><div class="eyebrow" style="color:#cbe3d3">TIANJI · V5.2 / 师徒课堂</div><h1>从读书到独立推演</h1><p>原文进入课堂，逐步解释、连续追问、即时纠错、实战复盘。保留旧版所有课程与工具。</p><strong>'+lessons.length+' 个课题 · '+total+' 道客观题条目 · 11 个研修模块</strong><div class="d52-track"><i style="width:'+count/lessons.length*100+'%"></i></div><p>首答掌握 '+count+' / '+lessons.length+' 课</p><button class="btn light" data-d52="resume">继续上次课堂</button></section><div class="notice">本版导师为预设教学逻辑，并非联网大模型；开放作答采用参考要点自评。扫描原文仍需人工校勘。传统术数不保证现实预测。</div><h2>专业研修地图</h2><div class="d52-grid">'+stages.map(s=>{let a=lessons.filter(s[3]);return '<button class="d52-stage '+(stage===s[0]?'sel':'')+'" data-dstage="'+s[0]+'"><strong>'+s[0]+' · '+E(s[1])+'</strong><br><small>'+E(s[2])+'</small><br><small>'+a.filter(l=>data[l.id]?.pass).length+' / '+a.length+' 课</small></button>'}).join('')+'</div><section class="d52-card"><h2>'+E(st[1])+'</h2><p>建议完成前序基础课后再进入专业实训；允许按需跳转。通关要求首次作答正确率 ≥80%，订正后可重考。</p><div class="d52-controls"><input id="d52-search" placeholder="搜索本模块课题" value="'+E(search)+'"><button class="btn alt" data-d52="search">搜索</button><button class="btn alt" data-d52="review">错题复盘</button></div><div class="d52-list">'+list.map(l=>'<button data-dlesson="'+l.id+'"><strong>'+l.id+' · '+E(l.title)+'</strong><br><small>'+questions[l.id].length+' 道连续题 · '+(data[l.id]?.pass?'已掌握':data[l.id]?'继续研习':'未研习')+'</small></button>').join('')+'</div></section>';
+}
+function start(id,review=false){lid=id;const l=get(id);if(!l)return;data.last=id;store();pos=0;attempts=0;hint=false;selected=null;history=[];draft=data[id]?.draft||'';assessment=review;goto('lesson')}
+function srcHTML(l){const a=sourceTeach(l);return '<details class="d52-card" open><summary><strong>课内原文研读（无需打开 PDF）</strong></summary>'+ (a.length?a.map(x=>'<p class="d52-note">'+E(x.title)+' · PDF 第'+x.page+'页 · '+E(x.status)+'</p><div class="d52-source">'+E(x.text)+'</div>').join(''):'<p>本课扫描文字尚未可靠提取；以下讲解沿用现有课程整理。</p>')+'<details><summary>展开本课关联页文字层／OCR（含待核内容）</summary>'+l.refs.map(r=>{const x=excerpt(l,r);return x?'<p class="d52-note">'+E(x.title)+' · 第'+x.page+'页 · '+E(x.status)+'</p><div class="d52-source">'+E(x.text||'暂无可读文字')+'</div>':''}).join('')+'</details></details>'}
+function tableHTML(l){const n=+l.id.slice(1);if(n<97||n>105)return '';const t=A.tables[n-97];if(!t)return '';return '<details class="d52-card"><summary>课内结构化查表 · '+E(t.name)+'</summary><div class="tablewrap"><table><thead><tr><th>行 / 列</th>'+t.cols.map(c=>'<th>'+E(c)+'</th>').join('')+'</tr></thead><tbody>'+Object.entries(t.rows).map(([r,a])=>'<tr><th>'+E(r)+'</th>'+a.map(x=>'<td>'+E(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="d52-note">沿用原版电子资料表格，仍需核校。</p></details>'}
+const bubble=(role,text,bad=false)=>'<div class="d52-bubble '+(role==='学员'?'student':'')+(bad?' bad':'')+'"><small>'+E(role)+'</small><p>'+E(text)+'</p></div>';
+function lesson(){
+ const l=get(lid),qs=questions[lid],r=qs[pos];
+ root.innerHTML='<div class="d52-controls"><button class="btn alt" data-d52="map">← 研修地图</button><button class="btn alt" data-d52="legacy">原版六阶课程</button></div><h1>'+E(l.title)+'</h1><p>'+E(l.goal)+'</p>'+bubble('导师 · 本课目标',l.example)+ '<section class="d52-card"><h2>逐点讲解</h2>'+l.points.map((x,i)=>'<p><b>'+String(i+1).padStart(2,'0')+' · </b>'+E(x)+'</p>').join('')+'</section>'+srcHTML(l)+tableHTML(l)+'<section class="d52-card" id="d52-chat"><div class="row split"><h2>师徒问答</h2><span>'+Math.min(pos+1,qs.length)+' / '+qs.length+'</span></div><div class="d52-track"><i style="width:'+pos/Math.max(1,qs.length)*100+'%"></i></div><div class="d52-scroll">'+history.map(x=>bubble(x.role,x.text,x.bad)).join('')+'</div>'+ (r?bubble('导师 · 第'+(pos+1)+'问',r.prompt)+'<div class="d52-choices">'+ordered(r).map((v,i)=>'<button data-dchoice="'+i+'" '+(selected!==null?'disabled':'')+'>'+String.fromCharCode(65+i)+' · '+E(v)+'</button>').join('')+'</div>'+(hint?bubble('导师 · 提示',r.hint||'回顾本课讲解，核对条件。'):'')+'<div class="d52-controls">'+(selected===null?'<button class="btn alt" data-d52="hint">给我提示</button>':selected===r.answer?'<button class="btn" data-d52="next">继续下一问 →</button>':'<button class="btn" data-d52="retry">重新推演</button> <button class="btn alt" data-d52="explain">看解析再继续</button>')+'</div>': '<button class="btn" data-d52="finish">进入独立作答与复盘</button>')+'</section>';
+ const sc=root.querySelector('.d52-scroll');if(sc)sc.scrollTop=sc.scrollHeight;
+}
+function ordered(r){let a=[...new Set(r.choices)];let k=(pos+lid.charCodeAt(lid.length-1))%a.length;return [...a.slice(k),...a.slice(0,k)]}
+function answer(i){const r=questions[lid][pos];if(!r||selected!==null)return;selected=ordered(r)[i];if(selected===undefined){selected=null;return}if(attempts===0){let d=data[lid]||(data[lid]={});d.first=d.first||{};d.first[pos]=selected===r.answer;d.wrong=d.wrong||{};if(selected!==r.answer)d.wrong[pos]=true;else delete d.wrong[pos];store()}attempts++;history.push({role:'学员',text:selected});history.push({role:'导师',text:selected===r.answer?'正确。'+r.why:'这一步还需要核对条件。'+(r.hint||'请对照本课对应要点再试一次。'),bad:selected!==r.answer});render();root.querySelector('#d52-chat')?.scrollIntoView({block:'start'})}
+function advance(reveal){const r=questions[lid][pos];if(!r)return;if(reveal)history.push({role:'导师 · 解析',text:'正确答案：'+r.answer+'。'+r.why});pos++;attempts=0;selected=null;hint=false;render();root.querySelector('#d52-chat')?.scrollIntoView({block:'start'})}
+function finish(){const l=get(lid),d=data[lid]||(data[lid]={}),qs=questions[lid];d.score=Math.round(100*qs.filter((_,i)=>d.first?.[i]).length/Math.max(1,qs.length));d.pass=d.score>=80;store();goto('result')}
+function result(){const l=get(lid),d=data[lid],next=lessons[lessons.indexOf(l)+1];root.innerHTML='<section class="d52-hero"><h1>本课复盘</h1><p>'+E(l.title)+'</p><h2>首次作答正确率 '+d.score+'%</h2><p>'+(d.pass?'客观题达标':'尚未达标，建议重考')+'</p></section><section class="d52-card"><h2>不看选项，独立说明</h2><p>'+E(l.custom?.rubric||'用自己的话解释本课原理、推演步骤、原文依据及适用限制。')+'</p><textarea id="d52-draft" placeholder="写下你的推演过程…">'+E(d.draft||'')+'</textarea><details><summary>展开参考要点（自评，不是AI评分）</summary>'+l.points.map(x=>'<p>• '+E(x)+'</p>').join('')+'<p>'+E(l.example)+'</p></details><div class="d52-controls"><button class="btn" data-d52="save">保存作答</button><button class="btn alt" data-d52="restart">重新考核</button>'+ (next?'<button class="btn alt" data-dlesson="'+next.id+'">下一课 →</button>':'')+'<button class="btn alt" data-d52="map">返回地图</button></div><p class="d52-note">开放题不计入客观题通过率，需学员或教师按参考要点审阅。</p></section>'}
+function review(){const a=lessons.filter(l=>Object.keys(data[l.id]?.wrong||{}).length);root.innerHTML='<div class="d52-controls"><button class="btn alt" data-d52="map">← 返回地图</button></div><h1>错题复盘</h1><p>显示曾答错且尚未在重考中答对的知识点。</p>'+ (a.length?a.map(l=>'<section class="d52-card"><h3>'+E(l.title)+'</h3>'+Object.keys(data[l.id].wrong).map(i=>questions[l.id][i]).filter(Boolean).map(r=>'<p>'+E(r.prompt)+'<br><small>'+E(r.why)+'</small></p>').join('')+'<button class="btn alt" data-dlesson="'+l.id+'">重练本课</button></section>').join(''):'<div class="d52-card">暂无错题。</div>')}
+function render(){activate();({map,lesson,result,review}[screen]||map)()}
+root.addEventListener('click',e=>{if(view!=='dialogue')return;const b=e.target.closest('button');if(!b||b.disabled)return;const z=b.dataset;
+ if(z.dstage){stage=z.dstage;search='';goto('map');return}
+ if(z.dlesson){if(screen==='result'&&lid&&root.querySelector('#d52-draft')){data[lid].draft=root.querySelector('#d52-draft').value;store()}const d=data[z.dlesson]||(data[z.dlesson]={});d.first={};start(z.dlesson);return}
+ if(z.dchoice!==undefined)return answer(+z.dchoice);
+ switch(z.d52){case'map':goto('map');break;case'legacy':navigate('home');break;case'search':search=root.querySelector('#d52-search').value;render();break;case'review':goto('review');break;case'resume':{let id=get(data.last)?.id||lessons.find(l=>!data[l.id]?.pass)?.id||lessons[0].id;let d=data[id]||(data[id]={});d.first={};start(id);break}case'hint':hint=true;render();root.querySelector('#d52-chat')?.scrollIntoView({block:'start'});break;case'retry':selected=null;render();root.querySelector('#d52-chat')?.scrollIntoView({block:'start'});break;case'explain':advance(true);break;case'next':advance(false);break;case'finish':finish();break;case'save':data[lid].draft=root.querySelector('#d52-draft').value;toast(store()?'已保存开放作答':'浏览器无法保存，请复制备份');break;case'restart':data[lid].first={};start(lid);break}
+});
+const brand=document.querySelector('.brand small');if(brand)brand.textContent='循原文而学 · V5.2 · 对话师徒双专业版';document.title='天纪 · 研习院 V5.2';
+goto('map');
+})();
