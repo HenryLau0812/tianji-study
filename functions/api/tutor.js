@@ -26,4 +26,8 @@ export async function onRequestPost({request,env}){
   return json({answer:answer.slice(0,4000)});
  }catch{return json({error:'模型调用失败：请检查 Workers AI 绑定、模型可用性及免费额度。'},503)}
 }
-export function onRequestGet({env}){return json({enabled:Boolean(env.AI&&env.TUTOR_PASS),mode:'workers-ai'})}
+export function onRequestGet({env}){
+ const aiBound=Boolean(env.AI&&typeof env.AI.run==='function');
+ const secretConfigured=typeof env.TUTOR_PASS==='string'&&env.TUTOR_PASS.trim().length>0;
+ return json({enabled:aiBound&&secretConfigured,mode:'workers-ai',ai_bound:aiBound,secret_configured:secretConfigured,diagnostic_version:2});
+}
