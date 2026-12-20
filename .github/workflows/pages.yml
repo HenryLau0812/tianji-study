@@ -1,6 +1,12 @@
 name: Publish Tianji V5.1
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tianji-v5.1.part01'
+      - 'tianji-v5.1.part02'
+      - 'tianji-v5.1.part03'
 permissions:
   contents: read
   pages: write
