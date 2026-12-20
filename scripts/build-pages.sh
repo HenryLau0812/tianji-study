@@ -33,4 +33,17 @@ fi
 rm -rf site
 mv "$tmp/site" site
 touch site/.nojekyll
+# V5.2 overlay: preserve all V5.1 source assets and append the dialogue classroom.
+test -s overlays/dialogue-v52.js
+cp overlays/dialogue-v52.js site/dialogue-v52.js
+python3 - <<'PYBUILD'
+from pathlib import Path
+p = Path("site/index.html")
+s = p.read_text(encoding="utf-8")
+marker = "</body></html>"
+assert s.count(marker) == 1, "Unexpected original HTML structure"
+s = s.replace(marker, '<script src="dialogue-v52.js"></script>' + marker)
+p.write_text(s, encoding="utf-8")
+PYBUILD
+test -s site/dialogue-v52.js
 echo "Tianji V5.1 ready: $count files in site/"
