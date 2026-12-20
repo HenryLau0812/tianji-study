@@ -47,10 +47,10 @@ p = Path("site/index.html")
 s = p.read_text(encoding="utf-8")
 marker = "</body></html>"
 assert s.count(marker) == 1, "Unexpected original HTML structure"
-s = s.replace(marker, '<script src="dialogue-v52.js?v=53"></script><script src="content-v53.js?v=53"></script><script src="deep-v53.js?v=53"></script>' + marker)
+s = s.replace(marker, '<script src="dialogue-v52.js?v=53"></script><script src="content-v53.js?v=53"></script><script src="deep-v53.js?v=54"></script>' + marker)
 p.write_text(s, encoding="utf-8")
 PYBUILD
 test -s site/dialogue-v52.js
 test -s site/content-v53.js
 test -s site/deep-v53.js
-echo "Tianji V5.3 ready: base archive verified; shared static lessons and Cloudflare tutor client installed"
+echo "Tianji V5.4 ready: verified base, shared lessons, dual mentor handoff and diagnostics"
