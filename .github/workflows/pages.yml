@@ -1,0 +1,40 @@
+name: Publish Tianji V5.1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: tianji-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and unpack V5.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat tianji-v5.1.part01 tianji-v5.1.part02 tianji-v5.1.part03 > /tmp/tianji.zip
+          echo '3e9593cd6774baded74fa473b9c1b01ec7210a9cac07db97973a15e1f5b27470  /tmp/tianji.zip' | sha256sum -c -
+          mkdir -p site
+          unzip -q /tmp/tianji.zip -d site
+          test -s site/index.html
+          test -d site/pages
+          touch site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
