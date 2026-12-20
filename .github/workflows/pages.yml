@@ -1,4 +1,4 @@
-name: Publish Tianji V5.1
+name: Publish Tianji
 on:
   workflow_dispatch:
   push:
@@ -6,6 +6,9 @@ on:
     paths:
       - 'tianji-v5.1.part03'
       - 'tianji-v5.1-part03.zip'
+      - 'overlays/**'
+      - 'scripts/build-pages.sh'
+      - '.github/workflows/pages.yml'
 permissions:
   contents: read
   pages: write
@@ -18,28 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify and unpack V5.1
+      - name: Build verified release and V5.2 dialogue classroom
         shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p /tmp/tianji-parts
-          for n in 01 02 03; do
-            if [ -f "tianji-v5.1-part${n}.zip" ]; then
-              unzip -p "tianji-v5.1-part${n}.zip" "tianji-v5.1.part${n}" > "/tmp/tianji-parts/part${n}"
-            elif [ -f "tianji-v5.1.part${n}" ]; then
-              cp "tianji-v5.1.part${n}" "/tmp/tianji-parts/part${n}"
-            else
-              echo "Missing V5.1 part ${n}" >&2
-              exit 1
-            fi
-          done
-          cat /tmp/tianji-parts/part01 /tmp/tianji-parts/part02 /tmp/tianji-parts/part03 > /tmp/tianji.zip
-          echo '3e9593cd6774baded74fa473b9c1b01ec7210a9cac07db97973a15e1f5b27470  /tmp/tianji.zip' | sha256sum -c -
-          mkdir -p site
-          unzip -q /tmp/tianji.zip -d site
-          test -s site/index.html
-          test -d site/pages
-          touch site/.nojekyll
+        run: bash scripts/build-pages.sh
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
