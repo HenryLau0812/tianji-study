@@ -36,14 +36,21 @@ touch site/.nojekyll
 # V5.2 overlay: preserve all V5.1 source assets and append the dialogue classroom.
 test -s overlays/dialogue-v52.js
 cp overlays/dialogue-v52.js site/dialogue-v52.js
+# V5.3 advanced course and contextual tutor UI.
+test -s overlays/content-v53.js
+test -s overlays/deep-v53.js
+cp overlays/content-v53.js overlays/deep-v53.js site/
+printf '%s\n' '{"version":1,"include":["/api/tutor"],"exclude":[]}' > site/_routes.json
 python3 - <<'PYBUILD'
 from pathlib import Path
 p = Path("site/index.html")
 s = p.read_text(encoding="utf-8")
 marker = "</body></html>"
 assert s.count(marker) == 1, "Unexpected original HTML structure"
-s = s.replace(marker, '<script src="dialogue-v52.js"></script>' + marker)
+s = s.replace(marker, '<script src="dialogue-v52.js?v=53"></script><script src="content-v53.js?v=53"></script><script src="deep-v53.js?v=53"></script>' + marker)
 p.write_text(s, encoding="utf-8")
 PYBUILD
 test -s site/dialogue-v52.js
-echo "Tianji V5.1 ready: $count files in site/"
+test -s site/content-v53.js
+test -s site/deep-v53.js
+echo "Tianji V5.3 ready: base archive verified; shared static lessons and Cloudflare tutor client installed"
