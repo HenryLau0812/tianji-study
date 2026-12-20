@@ -4,10 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'tianji-v5.1.part01'
-      - 'tianji-v5.1.part02'
       - 'tianji-v5.1.part03'
-      - 'tianji-v5.1-part*.zip'
+      - 'tianji-v5.1-part03.zip'
 permissions:
   contents: read
   pages: write
